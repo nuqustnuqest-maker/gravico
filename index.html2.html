@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استمارة مشروع Gravico</title>
+<meta name="claude:search" content="استمارة تفاعلية بالعربية لـ Gravico على شكل خطوات. يختار العميل التصميم أو مونتاج الفيديو أو تطوير المواقع والتطبيقات ويجيب عن الأسئلة، ثم تتحول إجاباته إلى ملف PDF يرسله عبر واتساب. Multi-step client brief wizard with PDF export.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;800&family=Montserrat:ital,wght@0,400;0,500;0,600;0,800;1,800&display=swap">
+<style>
+/* Gravico: لوحة تصميم داكنة، لون لكل خدمة، خطوة واحدة في كل شاشة */
+:root{color-scheme:dark;--bg:#0a0a13;--ink:#f5f6fc;--muted:#a9acc6;--line:rgba(255,255,255,.13);--glass:rgba(255,255,255,.055);
+--cyan:#00DEFF;--purple:#614FA1;--maroon:#AA2044;--orange:#F99F40;--f:'Montserrat','Alexandria',system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.75 var(--f)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+radial-gradient(420px 420px at 95% 0,rgba(0,222,255,.17),transparent 70%),
+radial-gradient(520px 520px at 0 45%,rgba(97,79,161,.36),transparent 70%),
+radial-gradient(420px 420px at 100% 100%,rgba(170,32,68,.30),transparent 70%),
+radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.6px) 0 0/22px 22px}
+h1,h2,h3{margin:0;line-height:1.5;text-wrap:balance}
+button{font-family:var(--f)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(10,10,19,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.wrap{max-width:600px;margin:auto;padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding-top:10px}
+.brand{font:italic 800 18px 'Montserrat',sans-serif;color:var(--cyan);direction:ltr}
+.count{font:600 12px var(--f);color:var(--muted);direction:ltr}
+.progress{display:flex;gap:4px;padding:8px 0 10px}
+.progress i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.progress i.done{background:var(--purple)}.progress i.now{background:linear-gradient(90deg,var(--orange),var(--cyan))}
+</style>
+<div class="top"><div class="wrap">
+  <div class="bar"><span class="brand">GRAVICO</span><span class="count" id="count"></span></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</div></div>
+
+<style>
+main{max-width:600px;margin:auto;padding:20px 16px 130px}
+.step{display:flex;flex-direction:column;gap:16px;animation:in .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h2{font-size:22px;font-weight:800}
+h3{font-size:14px;color:var(--cyan);margin-top:6px}
+.lead{margin:-10px 0 0;color:var(--muted)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.f,.g{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+.g>span{font-weight:500}
+input[type=text],input[type=tel],input[type=date],textarea{width:100%;font:400 16px var(--f);color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,222,255,.14);outline:none}
+::placeholder{color:#777a95}
+textarea{min-height:84px;resize:vertical}
+.cond{display:flex;flex-direction:column;gap:16px}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip label{display:block;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:500;transition:.2s}
+.chip:has(:checked) label{background:var(--purple);border-color:var(--purple);box-shadow:0 6px 18px rgba(97,79,161,.5)}
+.chip:has(:focus-visible) label,.tile:has(:focus-visible),.svc:has(:focus-visible),.lvl:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:2px}
+</style>
+
+<style>
+.hero{text-align:center;padding:4px 0 8px}
+.halo{width:150px;height:150px;margin:0 auto 14px;border-radius:50%;padding:3px;background:conic-gradient(var(--cyan),var(--purple),var(--maroon),var(--orange),var(--cyan));box-shadow:0 0 50px rgba(0,222,255,.28)}
+.halo div{width:100%;height:100%;border-radius:50%;background:#000;display:grid;place-items:center}
+.halo img{width:108px;height:auto}
+.hero h1{font-size:30px;font-weight:800}
+.hero h1 span{background:linear-gradient(90deg,var(--cyan),#b7a7ff,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:8px 0 0;color:var(--muted)}
+.svc{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;border:1px solid var(--line);background:var(--glass);cursor:pointer;position:relative;transition:.25s}
+.svc b{display:block;font-size:15px}.svc small{color:var(--muted);font-size:12px}
+.ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--c);color:var(--on)}
+.tick{margin-inline-start:auto;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:transparent;transition:.2s}
+.svc:has(:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);transform:scale(1.015);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
+.svc:has(:checked) .tick{background:var(--c);border-color:var(--c);color:var(--on)}
+</style>
+<main id="main">
+
+<section class="step" id="st-services" data-title="الخدمات" data-name="الخدمة" data-color="#614FA1">
+  <div class="hero">
+    <div class="halo"><div><img id="logo" src="data:image/png;base64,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" alt="شعار Gravico"></div></div>
+    <h1 tabindex="-1">عندك فكرة؟ <span>لنصنعها معًا.</span></h1>
+    <p>أسئلة قصيرة، ثم ترسل لنا استمارة مشروعك عبر واتساب.</p>
+  </div>
+  <div class="g" data-label="الخدمة المطلوبة">
+    <span>ماذا تحتاج؟ يمكنك اختيار أكثر من خدمة</span>
+    <label class="svc" style="--c:var(--orange);--on:#14161f"><input class="pick" type="checkbox" id="sv-design" value="الهوية البصرية والتصميم">
+      <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6 9-3 7H9l-3-7z"/><path d="M12 3v8"/><circle cx="12" cy="12.5" r="1.5"/><path d="M8 22h8"/></svg></span>
+      <span><b>الهوية والتصميم</b><small>لوغو، هوية بصرية، سوشيال، مطبوعات</small></span><span class="tick">✓</span></label>
+    <label class="svc" style="--c:var(--maroon);--on:#fff"><input class="pick" type="checkbox" id="sv-video" value="مونتاج الفيديو">
+      <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></span>
+      <span><b>مونتاج الفيديو</b><small>ريلز، يوتيوب، إعلانات، موشن</small></span><span class="tick">✓</span></label>
+    <label class="svc" style="--c:var(--cyan);--on:#06222a"><input class="pick" type="checkbox" id="sv-code" value="تطوير المواقع والتطبيقات">
+      <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></span>
+      <span><b>المواقع والتطبيقات</b><small>موقع، متجر، تطبيق، لوحة تحكم</small></span><span class="tick">✓</span></label>
+  </div>
+</section>
+
+<section class="step" id="st-info" data-title="معلومات العميل" data-name="معلوماتك" data-color="#614FA1" hidden>
+  <h2 tabindex="-1">لنتعرف عليك</h2>
+  <div class="card">
+    <label class="f">اسمك *<input type="text" id="name" data-label="الاسم" autocomplete="name"></label>
+    <label class="f">رقم هاتفك<input type="tel" id="phone" data-label="الهاتف" autocomplete="tel"></label>
+    <label class="f">اسم المشروع كما يُكتب بالضبط *<input type="text" id="brand" data-label="اسم المشروع"></label>
+    <label class="f">ماذا يقدم مشروعك؟<textarea id="what" data-label="النشاط"></textarea></label>
+    <label class="f">من هم زبائنك؟<input type="text" id="aud" data-label="الزبائن" placeholder="العمر، المكان، الاهتمامات"></label>
+    <label class="f">ما الذي يميزك عن المنافسين؟<input type="text" id="diff" data-label="ما يميزه"></label>
+    <label class="f">روابط صفحاتك أو موقعك<input type="text" id="links" data-label="الروابط"></label>
+    <label class="f">ما الهدف من المشروع؟<input type="text" id="goal" data-label="الهدف" placeholder="إطلاق، زيادة المبيعات، تجديد الشكل"></label>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs b{display:inline-block;min-width:18px;margin-inline-start:6px;border-radius:9px;background:var(--orange);color:#14161f;font-size:11px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;border:1px solid var(--line);background:var(--glass);border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.tile label{display:block;padding:14px;cursor:pointer;font-weight:600;font-size:13px;line-height:1.6;flex:1}
+.tile:has(:checked){border-color:var(--cyan);background:rgba(0,222,255,.11);box-shadow:0 8px 24px rgba(0,222,255,.16)}
+.qty{display:flex;align-items:center;justify-content:space-between;margin:0 10px 10px;background:rgba(0,0,0,.4);border-radius:12px;padding:3px;direction:ltr}
+.qty button{width:34px;height:34px;border:0;border-radius:10px;background:var(--cyan);color:#06222a;font-size:19px;font-weight:600;cursor:pointer}
+.qty output{font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+<section class="step" id="st-design" data-title="الهوية والتصميم" data-name="التصميم" data-color="#D97A14" hidden>
+  <h2 tabindex="-1">ماذا سنصمم لك؟</h2>
+  <p class="lead">اضغط على ما تحتاجه وحدد العدد.</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="items"></div>
+  <div id="d-logo" class="cond card" hidden>
+    <h3>اللوغو والهوية</h3>
+    <label class="f">هل لديك لوغو حالي؟ ماذا تريد تغييره؟<input type="text" id="old" data-label="اللوغو الحالي"></label>
+    <label class="f">بأي لغة يُكتب الاسم؟<input type="text" id="lang" data-label="لغة الاسم" placeholder="عربية، فرنسية، إنجليزية"></label>
+    <label class="f">عبارة ترافق الاسم (Slogan)<input type="text" id="slogan" data-label="العبارة"></label>
+    <label class="f">أين ستستعمل اللوغو؟<input type="text" id="use" data-label="أماكن الاستعمال" placeholder="صفحات، لافتة، ملابس، تغليف"></label>
+  </div>
+  <div id="d-other" class="cond card" hidden>
+    <h3>المنشورات والمطبوعات</h3>
+    <label class="f">كل كم من الوقت تحتاج التصاميم؟<input type="text" id="freq" data-label="وتيرة التصاميم" placeholder="مرة واحدة، أسبوعيا، شهريا"></label>
+    <label class="f">من يكتب النصوص؟ وهل لديك صور؟<input type="text" id="content" data-label="النصوص والصور"></label>
+    <label class="f">المقاسات، وعدد صفحات المنيو أو الكتالوج<input type="text" id="size" data-label="المقاسات والصفحات"></label>
+    <label class="f">من يتكفل بالطباعة؟<input type="text" id="print" data-label="الطباعة"></label>
+  </div>
+</section>
+
+<style>
+.ratios{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ratios .chip label{border-radius:16px;text-align:center;font-size:12px;padding:12px 4px}
+.ratios i{display:block;margin:0 auto 8px;border:2px solid currentColor;border-radius:4px}
+</style>
+<section class="step" id="st-video" data-title="مونتاج الفيديو" data-name="الفيديو" data-color="#AA2044" hidden>
+  <h2 tabindex="-1">أخبرنا عن الفيديو</h2>
+  <p class="lead">اختر النوع والعدد.</p>
+  <div id="videos"></div>
+  <div class="card">
+    <div class="g" data-label="المقاس"><span>بأي مقاس؟</span><div class="ratios">
+      <div class="chip"><label><input class="pick" type="checkbox" id="vr0" value="عمودي 9:16"><i style="width:18px;height:32px"></i>عمودي 9:16</label></div>
+      <div class="chip"><label><input class="pick" type="checkbox" id="vr1" value="أفقي 16:9"><i style="width:40px;height:23px;margin-bottom:17px"></i>أفقي 16:9</label></div>
+      <div class="chip"><label><input class="pick" type="checkbox" id="vr2" value="مربع 1:1"><i style="width:30px;height:30px;margin-bottom:10px"></i>مربع 1:1</label></div>
+    </div></div>
+    <div class="g" data-label="المطلوب في المونتاج"><span>ماذا تريد في المونتاج؟</span><div class="chips" data-picks="vx|كتابة على الشاشة|موسيقى|تعليق صوتي|مؤثرات وانتقالات|تصحيح الألوان|موشن غرافيك"></div></div>
+    <label class="f">مدة الفيديو الواحد<input type="text" id="v-len" data-label="مدة الفيديو" placeholder="30 ثانية، 5 دقائق"></label>
+    <label class="f">هل المادة المصورة جاهزة؟ كم مدتها؟<input type="text" id="v-raw" data-label="المادة المصورة"></label>
+    <label class="f">من يكتب السيناريو أو النص؟<input type="text" id="v-script" data-label="السيناريو"></label>
+    <label class="f">فيديو أعجبك (رابط)<input type="text" id="v-ref" data-label="فيديو مرجعي"></label>
+    <label class="f">كل كم من الوقت تحتاج الفيديوهات؟<input type="text" id="v-freq" data-label="وتيرة الفيديو" placeholder="مرة واحدة، أسبوعيا، شهريا"></label>
+  </div>
+</section>
+
+<section class="step" id="st-code" data-title="المواقع والتطبيقات" data-name="التطوير" data-color="#007F96" hidden>
+  <h2 tabindex="-1">ماذا سنبرمج؟</h2>
+  <div class="card">
+    <div class="g" data-label="نوع المشروع"><div class="chips" data-picks="ct|موقع تعريفي|متجر إلكتروني|صفحة هبوط|معرض أعمال|نظام تسيير أو لوحة تحكم|تطبيق Android|تطبيق iOS"></div></div>
+    <label class="f">ما وظيفة الموقع أو التطبيق؟<textarea id="c-what" data-label="الوظيفة"></textarea></label>
+    <label class="f">من سيستعمله؟<input type="text" id="c-users" data-label="المستعملون"></label>
+    <div class="g" data-label="الميزات"><span>الميزات المطلوبة</span><div class="chips" data-picks="ft|تسجيل الدخول|الدفع الإلكتروني|لوحة تحكم|حجز مواعيد|تعدد اللغات|إشعارات|خرائط|دردشة"></div></div>
+    <label class="f">كم صفحة أو شاشة تقريبا؟<input type="text" id="c-pages" data-label="الصفحات أو الشاشات"></label>
+    <label class="f">هل لديك اسم نطاق واستضافة؟<input type="text" id="c-host" data-label="النطاق والاستضافة"></label>
+    <label class="f">هل لديك تصميم جاهز للواجهة؟<input type="text" id="c-ui" data-label="تصميم الواجهة"></label>
+    <label class="f">هل النصوص والصور جاهزة؟<input type="text" id="c-content" data-label="المحتوى"></label>
+    <label class="f">مواقع أو تطبيقات تعجبك<input type="text" id="c-ref" data-label="أمثلة مشابهة"></label>
+    <label class="f">هل تحتاج صيانة بعد التسليم؟<input type="text" id="c-care" data-label="الصيانة"></label>
+  </div>
+</section>
+
+<style>
+.lvl{position:relative;display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);background:var(--glass);border-radius:18px;cursor:pointer;font-weight:600;transition:.2s}
+.lvl .meter{flex:none;display:flex;align-items:flex-end;gap:3px;height:28px;direction:ltr}
+.meter i{width:7px;border-radius:3px;background:var(--line)}.meter i:nth-child(1){height:10px}.meter i:nth-child(2){height:19px}.meter i:nth-child(3){height:28px}
+.meter i.on{background:var(--muted)}
+.lvl:has(:checked){border-color:var(--orange);background:rgba(249,159,64,.13)}.lvl:has(:checked) i.on{background:var(--orange)}
+</style>
+<section class="step" id="st-idea" data-title="الفكرة" data-name="الفكرة" data-color="#614FA1" hidden>
+  <h2 tabindex="-1">ما مدى وضوح فكرتك؟</h2>
+  <div class="g" data-label="المستوى">
+    <label class="lvl"><input class="pick" type="radio" name="level" id="l1" value="فكرة واضحة، تنفيذها كما هي"><span class="meter"><i class="on"></i><i></i><i></i></span>عندي فكرة واضحة، نفذوها كما هي</label>
+    <label class="lvl"><input class="pick" type="radio" name="level" id="l2" value="فكرة تقريبية تحتاج تطويرا"><span class="meter"><i class="on"></i><i class="on"></i><i></i></span>عندي فكرة تقريبية، طوروها</label>
+    <label class="lvl"><input class="pick" type="radio" name="level" id="l3" value="لا توجد فكرة، تخطيط وبناء من الصفر"><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i></span>ليست عندي فكرة، ابنوا من الصفر</label>
+  </div>
+  <label class="f">صف فكرتك إن وجدت<textarea id="idea" data-label="وصف الفكرة"></textarea></label>
+  <div id="d-zero" class="cond card" hidden>
+    <h3>حتى نبني من الصفر</h3>
+    <label class="f">ما قصة مشروعك؟<textarea id="story" data-label="القصة"></textarea></label>
+    <label class="f">ماذا يجب أن يشعر الزبون عندما يرى علامتك؟<input type="text" id="feel" data-label="الإحساس المطلوب"></label>
+    <label class="f">صف مشروعك في 3 كلمات<input type="text" id="words" data-label="3 كلمات"></label>
+    <label class="f">أين تريد أن يصل بعد 3 سنوات؟<input type="text" id="future" data-label="الطموح"></label>
+  </div>
+</section>
+
+<style>
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.sw{position:relative;text-align:center;font-size:11px;font-weight:500;cursor:pointer;color:var(--muted)}
+.sw i{display:block;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);margin-bottom:2px;transition:.2s}
+.sw:has(:checked){color:var(--ink)}.sw:has(:checked) i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--cyan);transform:scale(.9)}
+.sw:has(:focus-visible) i{outline:3px solid var(--cyan);outline-offset:2px}
+</style>
+<section class="step" id="st-style" data-title="الأسلوب والألوان" data-name="الأسلوب" data-color="#614FA1" hidden>
+  <h2 tabindex="-1">ما هو ذوقك؟</h2>
+  <div class="card">
+    <div class="g" data-label="الطابع"><div class="chips" data-picks="s|بسيط|فاخر|شبابي|كلاسيكي|عصري|مرح|رسمي"></div></div>
+    <div class="g" data-label="ألوان يحبها"><span>ألوان تحبها</span><div class="swatches" id="swatches"></div></div>
+    <label class="f">تفاصيل عن الألوان<input type="text" id="like" data-label="تفاصيل الألوان"></label>
+    <label class="f">ألوان أو أشياء لا تريدها<input type="text" id="hate" data-label="لا يريد"></label>
+    <label class="f">أعمال أعجبتك (روابط أو وصف)<textarea id="refs" data-label="أمثلة"></textarea></label>
+  </div>
+</section>
+
+<section class="step" id="st-time" data-title="الوقت والميزانية" data-name="الميزانية" data-color="#614FA1" hidden>
+  <h2 tabindex="-1">الوقت والميزانية</h2>
+  <div class="card">
+    <div class="g" data-label="الاستعجال"><span>متى تحتاجه؟</span><div class="chips">
+      <div class="chip"><label><input class="pick" type="radio" name="urg" id="u0" value="مستعجل (أيام)">مستعجل</label></div>
+      <div class="chip"><label><input class="pick" type="radio" name="urg" id="u1" value="خلال أسبوعين">خلال أسبوعين</label></div>
+      <div class="chip"><label><input class="pick" type="radio" name="urg" id="u2" value="خلال شهر">خلال شهر</label></div>
+      <div class="chip"><label><input class="pick" type="radio" name="urg" id="u3" value="غير مستعجل">غير مستعجل</label></div>
+    </div></div>
+    <label class="f">تاريخ محدد للتسليم<input type="date" id="due" data-label="موعد التسليم"></label>
+    <label class="f">مناسبة مرتبطة بالمشروع<input type="text" id="event" data-label="المناسبة"></label>
+    <label class="f">ميزانيتك التقريبية (دج)<input type="text" id="budget" data-label="الميزانية (دج)" inputmode="numeric"></label>
+    <label class="f">من يوافق على العمل النهائي؟<input type="text" id="boss" data-label="صاحب القرار"></label>
+    <label class="f">هل تحتاج الملفات المصدرية؟<input type="text" id="src" data-label="الملفات المصدرية"></label>
+    <label class="f">ملاحظات أخرى<textarea id="notes" data-label="ملاحظات"></textarea></label>
+  </div>
+</section>
+
+<style>
+.sum h3{display:flex;justify-content:space-between;align-items:center;margin:0;color:var(--ink)}
+.sum h3 button{background:none;border:0;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer}
+.sum dl{margin:0;display:grid;grid-template-columns:minmax(90px,34%) 1fr;gap:4px 10px;font-size:13px}
+.sum dt{color:var(--muted)}.sum dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#preview img{display:block;width:100%;border-radius:12px;margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+.send{border:0;border-radius:18px;padding:17px;font-size:16px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(95deg,var(--maroon),var(--purple));box-shadow:0 12px 32px rgba(170,32,68,.45)}
+.ghost{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:16px;padding:12px;font-weight:600;font-size:14px;cursor:pointer}
+.how{margin:0;padding-inline-start:20px;color:var(--muted);font-size:13px}
+.note{border:1px dashed var(--orange);border-radius:14px;padding:10px 12px;margin:0;font-size:13px}
+</style>
+<section class="step" id="st-review" data-name="الإرسال" hidden>
+  <h2 tabindex="-1">راجع ثم أرسل</h2>
+  <div id="summary" style="display:flex;flex-direction:column;gap:12px"></div>
+  <details class="card" style="display:block"><summary>معاينة ورقة الاستمارة</summary><div id="preview"></div></details>
+  <div class="card">
+    <ol class="how">
+      <li>افتح محادثتنا وأرسل التحية، لتظهر أول القائمة.</li>
+      <li>ارجع إلى هنا واضغط إرسال الاستمارة، ثم اختر واتساب ثم محادثتنا.</li>
+    </ol>
+    <a class="ghost" id="chat" href="https://wa.me/213661834912" target="_blank" rel="noopener">1. افتح محادثة <bdi dir="ltr">0661 83 49 12</bdi></a>
+    <button type="button" class="send" id="send">2. إرسال الاستمارة PDF</button>
+    <button type="button" class="ghost" id="download">تنزيل ملف PDF</button>
+    <p class="note" id="after" hidden>نزّل الملف، ثم في محادثتنا على واتساب اضغط زر الإرفاق واختر «مستند».</p>
+    <p class="note" id="sandbox" hidden>أنت داخل معاينة Claude: اضغط إرسال الاستمارة، وإذا ظهرت قائمة المشاركة فاختر واتساب. عملاؤك يستعملون رابط الصفحة بعد رفعها.</p>
+  </div>
+  <button type="button" class="ghost" id="clear">مسح كل الإجابات</button>
+</section>
+</main>
+
+<style>
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:5;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%)}
+.nav .wrap{display:flex;gap:10px;flex-wrap:wrap}
+.nav button{border-radius:16px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}
+#back{border:1px solid var(--line);background:#161625;color:var(--ink);min-width:96px}
+#next{flex:1;border:0;background:var(--cyan);color:#06222a;box-shadow:0 10px 28px rgba(0,222,255,.3)}
+#err{width:100%;margin:0;background:var(--maroon);color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:13px}
+</style>
+<div class="nav"><div class="wrap">
+  <p id="err" role="alert" hidden></p>
+  <button type="button" id="back">السابق</button>
+  <button type="button" id="next">التالي</button>
+</div></div>
+
+<script>
+const NUMBER = '213661834912';
+const KEY = 'design-brief-v1';
+const GROUPS = [
+  ['الهوية', ['لوغو','هوية بصرية كاملة','تجديد لوغو أو هوية','ختم','أوراق رسمية']],
+  ['السوشيال', ['منشور','كاروسيل','ستوري','كوفر صفحة أو قناة','صورة بروفايل','أغلفة هايلايت','غلاف ريلز أو صورة مصغرة']],
+  ['المطبوعات', ['بوستر / أفيش','فلاير','مطوية أو بروشور','كتالوج','منيو','كارت زيارة','كارت دعوة','كارت ولاء أو هدية','شهادة','غلاف كتاب أو مجلة']],
+  ['الإشهار', ['لافتة محل','رول أب','بانر أو لوحة إشهارية','تغطية سيارة']],
+  ['التغليف', ['علبة أو تغليف','ملصق منتج','أكياس','تيشيرت أو ملابس','هدايا دعائية']],
+  ['أخرى', ['عرض تقديمي','سيرة ذاتية','شيء آخر (في الملاحظات)']]
+];
+const VIDEOS = ['ريلز / تيك توك','فيديو يوتيوب','إعلان ترويجي','موشن غرافيك','فيديو تعريفي','فيديو مناسبة','بودكاست','إنترو / أوترو'];
+const COLORS = [['أحمر','#e23b3b'],['برتقالي','#f99f40'],['أصفر','#ffd500'],['أخضر','#22a866'],['سماوي','#00deff'],['أزرق','#2457d6'],['بنفسجي','#614fa1'],['وردي','#ee5d9c'],['بني','#8a5a36'],['ذهبي','#c9a24a'],['أسود','#000000'],['أبيض','#ffffff']];
+const $ = id => document.getElementById(id);
+const qty = {};
+let current = 'st-services';
+
+function tiles(parent, prefix, list) {
+  const box = document.createElement('div'); box.className = 'tiles';
+  list.forEach((name, i) => {
+    const id = prefix + i; qty[id] = 1;
+    const t = document.createElement('div'); t.className = 'tile';
+    t.innerHTML = `<label><input class="pick" type="checkbox" id="${id}" data-item="${name}">${name}</label><div class="qty" hidden><button type="button" data-d="-1" aria-label="أنقص ${name}">−</button><output>1</output><button type="button" data-d="1" aria-label="زد ${name}">+</button></div>`;
+    t.addEventListener('click', e => { const d = e.target.dataset.d; if (d) { qty[id] = Math.max(1, qty[id] + Number(d)); update(); } });
+    box.append(t);
+  });
+  parent.append(box);
+  return box;
+}
+GROUPS.forEach(([title, list], g) => {
+  const tab = document.createElement('button'); tab.type = 'button'; tab.setAttribute('role', 'tab');
+  tab.innerHTML = `${title}<b hidden></b>`; $('tabs').append(tab);
+  const box = tiles($('items'), 'g' + g + '-', list);
+  box.hidden = g > 0; tab.setAttribute('aria-selected', g === 0);
+  tab.addEventListener('click', () => {
+    [...$('items').children].forEach((p, i) => { p.hidden = i !== g; $('tabs').children[i].setAttribute('aria-selected', i === g); });
+  });
+});
+tiles($('videos'), 'v-', VIDEOS);
+document.querySelectorAll('[data-picks]').forEach(box => {
+  const [prefix, ...list] = box.dataset.picks.split('|');
+  list.forEach((name, i) => {
+    const c = document.createElement('div'); c.className = 'chip';
+    c.innerHTML = `<label><input class="pick" type="checkbox" id="${prefix}${i}" value="${name}">${name}</label>`;
+    box.append(c);
+  });
+});
+COLORS.forEach(([name, hex], i) => {
+  const l = document.createElement('label'); l.className = 'sw';
+  l.innerHTML = `<input class="pick" type="checkbox" id="col${i}" value="${name}"><i style="background:${hex}"></i>${name}`;
+  $('swatches').append(l);
+});
+
+/* ---------- البيانات ---------- */
+const fields = () => [...document.querySelectorAll('main input, main textarea')];
+const wanted = id => $('sv-' + id).checked;
+const steps = () => ['st-services','st-info', wanted('design') && 'st-design', wanted('video') && 'st-video', wanted('code') && 'st-code','st-idea','st-style','st-time','st-review'].filter(Boolean);
+
+function collect() {
+  return steps().map($).filter(s => s.dataset.title).map(sec => {
+    const rows = [];
+    sec.querySelectorAll('[data-label], [data-item]:checked').forEach(e => {
+      if (e.closest('.cond[hidden]')) return;
+      if (e.dataset.item) rows.push([e.dataset.item, '× ' + qty[e.id]]);
+      else if (e.matches('div')) {
+        const v = [...e.querySelectorAll('input:checked')].map(i => i.value);
+        if (v.length) rows.push([e.dataset.label, v.join('، ')]);
+      } else if (e.value.trim()) rows.push([e.dataset.label, e.value.trim()]);
+    });
+    return { id: sec.id, title: sec.dataset.title, color: sec.dataset.color, rows };
+  }).filter(s => s.rows.length);
+}
+
+/* ---------- ورقة الاستمارة ---------- */
+const W = 1240, H = 1754, M = 70, BOTTOM = H - 110;
+function write(x, str, px, py, size, weight, color) {
+  x.font = `${weight} ${size}px Montserrat, Alexandria, sans-serif`;
+  x.direction = /[\u0600-\u06FF]/.test(str) ? 'rtl' : 'ltr';
+  x.textAlign = 'right'; x.fillStyle = color; x.fillText(str, px, py);
+}
+function wrap(x, str, max, size, weight) {
+  x.font = `${weight} ${size}px Montserrat, Alexandria, sans-serif`;
+  const out = [];
+  String(str).split('\n').forEach(par => {
+    let line = '';
+    par.split(' ').forEach(word => {
+      const t = line ? line + ' ' + word : word;
+      if (x.measureText(t).width <= max) { line = t; return; }
+      if (line) out.push(line);
+      line = '';
+      for (const ch of word) { if (x.measureText(line + ch).width > max) { out.push(line); line = ''; } line += ch; }
+    });
+    out.push(line);
+  });
+  return out;
+}
+function render() {
+  const data = collect(), pages = [];
+  let x, y;
+  const stripe = top => ['#00DEFF','#614FA1','#AA2044','#F99F40'].forEach((c, i) => { x.fillStyle = c; x.fillRect(W - (i + 1) * W / 4, top, W / 4, 10); });
+  function page() {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); pages.push(cv);
+    const first = pages.length === 1, band = first ? 270 : 100;
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, band); stripe(band);
+    if (first) {
+      const img = $('logo'), h = 190, w = img.naturalWidth ? h * img.naturalWidth / img.naturalHeight : 0;
+      if (w) x.drawImage(img, W - M - w, 40, w, h);
+      x.textAlign = 'left'; x.direction = 'ltr';
+      x.fillStyle = '#00DEFF'; x.font = 'italic 800 60px Montserrat, sans-serif'; x.fillText('GRAVICO', M, 115);
+      x.fillStyle = '#F99F40'; x.font = '600 22px Montserrat, sans-serif'; x.fillText('DESIGN • VIDEO • CODE', M, 155);
+      x.fillStyle = '#fff'; x.font = '500 22px Montserrat, sans-serif'; x.fillText(new Date().toLocaleDateString('fr-FR'), M, 225);
+      write(x, 'استمارة طلب مشروع', W - M - w - 40, 130, 46, 800, '#fff');
+      write(x, $('brand').value.trim() || $('name').value.trim(), W - M - w - 40, 190, 28, 500, '#d5d8e2');
+    } else {
+      write(x, 'استمارة طلب مشروع: ' + $('brand').value.trim(), W - M, 62, 26, 600, '#fff');
+    }
+    y = band + 50;
+  }
+  function head(s, more) {
+    x.fillStyle = s.color; x.fillRect(M, y, W - 2 * M, 58);
+    write(x, s.title + (more ? ' (تابع)' : ''), W - M - 22, y + 39, 27, 800, '#fff');
+    y += 58;
+  }
+  page();
+  data.forEach(s => {
+    if (y + 140 > BOTTOM) page();
+    head(s);
+    s.rows.forEach(([label, value]) => {
+      const lab = wrap(x, label, 300, 23, 600), val = wrap(x, value, W - 2 * M - 380, 24, 400);
+      let first = true;
+      while (val.length || (first && lab.length)) {
+        const need = Math.max(first ? lab.length : 1, Math.min(val.length, 4)) * 38 + 24;
+        if (y + need > BOTTOM) { page(); head(s, true); }
+        const take = val.splice(0, Math.floor((BOTTOM - y - 24) / 38));
+        const h = Math.max(first ? lab.length : 1, take.length) * 38 + 24;
+        x.fillStyle = '#f2f3f8'; x.fillRect(W - M - 340, y, 340, h);
+        x.strokeStyle = '#d5d8e2'; x.lineWidth = 2; x.strokeRect(M, y, W - 2 * M, h);
+        if (first) lab.forEach((t, i) => write(x, t, W - M - 20, y + 40 + i * 38, 23, 600, '#3b3f55'));
+        take.forEach((t, i) => write(x, t, W - M - 360, y + 40 + i * 38, 24, 400, '#14161f'));
+        y += h; first = false;
+      }
+    });
+    y += 34;
+  });
+  pages.forEach((cv, i) => {
+    x = cv.getContext('2d');
+    write(x, 'Gravico  |  WhatsApp 0661 83 49 12', W - M, H - 50, 20, 500, '#6b6f86');
+    x.direction = 'ltr'; x.textAlign = 'left'; x.fillText((i + 1) + ' / ' + pages.length, M, H - 50);
+  });
+  return pages;
+}
+function pdfFile() {
+  const pages = render(), enc = s => new TextEncoder().encode(s), parts = [], off = [];
+  let len = 0;
+  const push = b => { parts.push(b); len += b.length; };
+  const obj = (n, dict, stream) => {
+    off[n] = len; push(enc(`${n} 0 obj\n${dict}\n`));
+    if (stream) { push(enc('stream\n')); push(stream); push(enc('\nendstream\n')); }
+    push(enc('endobj\n'));
+  };
+  push(enc('%PDF-1.4\n'));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ')}] /Count ${pages.length} >>`);
+  pages.forEach((cv, i) => {
+    const n = 3 + i * 3;
+    const jpg = Uint8Array.from(atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), c => c.charCodeAt(0));
+    const cmd = enc('q 595 0 0 842 0 0 cm /I Do Q');
+    obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
+    obj(n + 1, `<< /Length ${cmd.length} >>`, cmd);
+    obj(n + 2, `<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
+  });
+  const size = 3 + pages.length * 3, xref = len;
+  push(enc(`xref\n0 ${size}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')));
+  push(enc(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+  const name = ($('brand').value || $('name').value).replace(/[\\/:*?"<>|]+/g, ' ').trim();
+  return new File(parts, `Gravico ${name}.pdf`, { type: 'application/pdf' });
+}
+
+/* ---------- الحفظ والتنقل ---------- */
+function state() {
+  const v = {};
+  fields().forEach(e => { v[e.id] = /checkbox|radio/.test(e.type) ? e.checked : e.value; });
+  return { v, q: { ...qty }, step: current };
+}
+function restore(s) {
+  if (!s || !s.v) return;
+  fields().forEach(e => {
+    if (!(e.id in s.v)) return;
+    if (/checkbox|radio/.test(e.type)) e.checked = s.v[e.id]; else e.value = s.v[e.id];
+  });
+  Object.assign(qty, s.q);
+}
+function update() {
+  document.querySelectorAll('[data-item]').forEach(e => {
+    const q = e.closest('.tile').querySelector('.qty');
+    q.hidden = !e.checked; q.querySelector('output').textContent = qty[e.id];
+  });
+  [...$('items').children].forEach((p, i) => {
+    const n = p.querySelectorAll('input:checked').length, b = $('tabs').children[i].querySelector('b');
+    b.hidden = !n; b.textContent = n;
+  });
+  const picked = [...document.querySelectorAll('#items input:checked')];
+  $('d-logo').hidden = !picked.some(e => e.id.startsWith('g0-'));
+  $('d-other').hidden = !picked.some(e => !e.id.startsWith('g0-'));
+  $('d-zero').hidden = !$('l3').checked;
+  $('chat').href = 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent('مرحبا Gravico، أنا ' + $('name').value.trim() + '، سأرسل لكم استمارة مشروعي.');
+  nav();
+  try { localStorage.setItem(KEY, JSON.stringify(state())); } catch (e) {}
+}
+function nav() {
+  const list = steps(), i = Math.max(0, list.indexOf(current));
+  $('count').textContent = (i + 1) + ' / ' + list.length;
+  $('progress').innerHTML = list.map((_, n) => `<i class="${n < i ? 'done' : n === i ? 'now' : ''}"></i>`).join('');
+  $('back').hidden = i === 0;
+  $('next').hidden = current === 'st-review';
+  $('next').textContent = i === 0 ? 'ابدأ' : list[i + 1] === 'st-review' ? 'مراجعة الاستمارة' : 'التالي: ' + ($(list[i + 1])?.dataset.name || '');
+  $('back').style.flex = current === 'st-review' ? '1' : '';
+}
+function show(id, focus = true) {
+  current = id;
+  document.querySelectorAll('.step').forEach(s => s.hidden = s.id !== id);
+  $('err').hidden = true;
+  if (id === 'st-review') review();
+  update();
+  if (focus) { window.scrollTo(0, 0); $(id).querySelector('h1,h2').focus({ preventScroll: true }); }
+}
+function problem(id) {
+  if (id === 'st-services' && !['design','video','code'].some(wanted)) return 'اختر خدمة واحدة على الأقل.';
+  if (id === 'st-info' && (!$('name').value.trim() || !$('brand').value.trim())) return 'اكتب اسمك واسم المشروع.';
+  return '';
+}
+function fail(msg) { $('err').textContent = msg; $('err').hidden = false; }
+function review() {
+  $('summary').replaceChildren(...collect().map(s => {
+    const card = document.createElement('div'); card.className = 'card sum';
+    const h = document.createElement('h3'); h.textContent = s.title;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'تعديل'; b.onclick = () => show(s.id);
+    h.append(b);
+    const dl = document.createElement('dl');
+    s.rows.forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); });
+    card.append(h, dl); return card;
+  }));
+  $('preview').replaceChildren(...render().map((cv, i) => { const img = new Image(); img.src = cv.toDataURL('image/jpeg', 0.8); img.alt = 'صفحة ' + (i + 1) + ' من الاستمارة'; return img; }));
+}
+function ready() {
+  for (const id of ['st-services', 'st-info']) { const p = problem(id); if (p) { show(id); fail(p); return false; } }
+  return true;
+}
+let saver = null;
+window.claude?.use?.('downloads').then(d => { saver = d; });
+function download(file) {
+  if (window.claude) {
+    if (!saver) return fail('حفظ الملف غير متاح هنا. افتح الصفحة من رابطها.');
+    saver.save({ filename: file.name, data: file }).catch(e => { if (e.code !== 'declined') fail('تعذر حفظ الملف، حاول مرة أخرى.'); });
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('after').hidden = false;
+}
+
+$('next').addEventListener('click', () => {
+  const p = problem(current); if (p) return fail(p);
+  const list = steps(); show(list[list.indexOf(current) + 1]);
+});
+$('back').addEventListener('click', () => { const list = steps(); show(list[list.indexOf(current) - 1]); });
+$('send').addEventListener('click', () => {
+  if (!ready()) return;
+  const file = pdfFile();
+  if (!window.claude && navigator.canShare?.({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(file); });
+  } else download(file);
+});
+$('download').addEventListener('click', () => { if (ready()) download(pdfFile()); });
+let armed = false;
+$('clear').addEventListener('click', () => {
+  if (!armed) { armed = true; $('clear').textContent = 'اضغط مرة أخرى للتأكيد'; return; }
+  fields().forEach(e => { if (/checkbox|radio/.test(e.type)) e.checked = false; else e.value = ''; });
+  Object.keys(qty).forEach(k => qty[k] = 1);
+  armed = false; $('clear').textContent = 'مسح كل الإجابات'; show('st-services');
+});
+$('main').addEventListener('input', () => { $('err').hidden = true; update(); });
+$('main').addEventListener('change', update);
+$('sandbox').hidden = !window.claude;
+document.fonts?.load('800 30px Alexandria', 'أ'); document.fonts?.load('400 24px Alexandria', 'أ');
+document.fonts?.load('italic 800 60px Montserrat', 'G');
+
+function start(saved) {
+  if (!saved || !saved.v) { try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
+  restore(saved);
+  show(saved && steps().includes(saved.step) ? saved.step : 'st-services', false);
+}
+window.claude?.hot?.snapshot(() => state());
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
